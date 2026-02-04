@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Spice Square Admin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+<style>
+body{margin:0;font-family:Arial;background:#111;color:#fff}
+header{text-align:center;padding:15px;border-bottom:2px solid orange}
+h1{color:orange}
+.container{padding:15px}
+.order{background:#222;padding:12px;margin:12px 0}
+a{color:orange}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>SPICE SQUARE – ADMIN</h1>
+<p>Live Orders</p>
+</header>
+
+<div class="container" id="orders"></div>
+
+<script>
+const supabase = supabase.createClient(
+"https://kqprvkxpeuprlcpduzzv.supabase.co",
+"sb_publishable_XsxvqZs8elwgUxX2u1hPtw_hBW-o2Na"
+);
+
+async function loadOrders(){
+let {data}=await supabase
+.from("orders")
+.select("*")
+.order("id",{ascending:false});
+
+orders.innerHTML="";
+data.forEach(o=>{
+let items="";
+o.items.forEach(i=>items+=`${i.name} x${i.qty}<br>`);
+orders.innerHTML+=`
+<div class="order">
+<b>${o.name}</b> (${o.phone})<br><br>
+${items}
+Total ₹${o.total}<br>
+ETA: ${o.eta} min<br>
+Payment: ${o.payment}<br>
+<a target="_blank" href="https://maps.google.com/?q=${o.latitude},${o.longitude}">📍 Location</a>
+</div>`;
+});
+}
+
+loadOrders();
+supabase.channel("orders")
+.on("postgres_changes",{event:"INSERT",schema:"public",table:"orders"},loadOrders)
+.subscribe();
+</script>
+
+</body>
+</html>
